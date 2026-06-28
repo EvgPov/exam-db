@@ -1,4 +1,16 @@
 # Exam DB
 
-Database schema for the normalization exam.
-Contains ERD diagram and DDL SQL script.
+## Задание
+(сюда вставляешь текст задания)
+
+## Схема
+![ERD](exam.png)
+
+## Допущения
+- hotels_id оставлен в bookings так как система 
+  предполагает сеть отелей — гость выбирает сначала 
+  отель, потом номер
+
+
+## Файлы
+- [DDL скрипт](exam.sql)
