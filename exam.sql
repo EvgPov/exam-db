@@ -3,104 +3,131 @@
 BEGIN;
 
 
-CREATE TABLE IF NOT EXISTS public.students
+CREATE TABLE IF NOT EXISTS exam_pm02.orders
 (
     id uuid,
-    groups_id uuid NOT NULL,
-    first_name text NOT NULL,
-    last_name text NOT NULL,
-    created_at timestamp with time zone NOT NULL DEFAULT now(),
-    updated_at timestamp with time zone NOT NULL DEFAULT now(),
+    customers_id uuid NOT NULL,
+    managers_id uuid NOT NULL,
+    order_date timestamp with time zone NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
     deleted_at timestamp with time zone,
     PRIMARY KEY (id)
 );
 
-CREATE TABLE IF NOT EXISTS public.subjects
+COMMENT ON TABLE exam_pm02.orders
+    IS 'Таблица заказов интернет-магазина';
+
+CREATE TABLE IF NOT EXISTS exam_pm02.customers
 (
     id uuid,
-    teachers_id uuid NOT NULL,
-    title text NOT NULL,
-    created_at timestamp with time zone NOT NULL DEFAULT now(),
-    updated_at timestamp with time zone NOT NULL DEFAULT now(),
+    first_name character varying(255) NOT NULL,
+    last_name character varying(255) NOT NULL,
+    email character varying(255) NOT NULL,
+    city character varying(255) NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    deleted_at timestamp with time zone,
+    PRIMARY KEY (id),
+    CONSTRAINT email UNIQUE (email)
+);
+
+COMMENT ON TABLE exam_pm02.customers
+    IS 'Таблица покупателей интернет-магазина';
+
+CREATE TABLE IF NOT EXISTS exam_pm02.products
+(
+    id uuid,
+    category_id uuid NOT NULL,
+    name character varying(255) NOT NULL,
+    price numeric(10, 2) NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
     deleted_at timestamp with time zone,
     PRIMARY KEY (id)
 );
 
-CREATE TABLE IF NOT EXISTS public.teachers
+COMMENT ON TABLE exam_pm02.products
+    IS 'Таблица товаров интернет-магазина';
+
+CREATE TABLE IF NOT EXISTS exam_pm02.order_products
+(
+    orders_id uuid,
+    products_id uuid,
+    product_quantity integer NOT NULL,
+    product_amount numeric(10, 2) NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    deleted_at timestamp with time zone,
+    PRIMARY KEY (orders_id, products_id)
+);
+
+COMMENT ON TABLE exam_pm02.order_products
+    IS 'Таблица, связывающая заказы и товары интернет-магазина';
+
+CREATE TABLE IF NOT EXISTS exam_pm02.managers
 (
     id uuid,
-    last_name text NOT NULL,
-    initials text NOT NULL,
-    created_at timestamp with time zone NOT NULL DEFAULT now(),
-    updated_at timestamp with time zone NOT NULL DEFAULT now(),
+    first_name character varying(255) NOT NULL,
+    last_name character varying(255) NOT NULL,
+    phone character varying(20) NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
     deleted_at timestamp with time zone,
     PRIMARY KEY (id)
 );
 
-CREATE TABLE IF NOT EXISTS public.groups
+COMMENT ON TABLE exam_pm02.managers
+    IS 'Таблица менеджеров интернет-магазина';
+
+CREATE TABLE IF NOT EXISTS exam_pm02.categories
 (
     id uuid,
-    faculties_id uuid NOT NULL,
-    group_number text NOT NULL,
-    created_at timestamp with time zone NOT NULL DEFAULT now(),
-    updated_at timestamp with time zone NOT NULL DEFAULT now(),
+    name character varying(255) NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
     deleted_at timestamp with time zone,
     PRIMARY KEY (id)
 );
 
-CREATE TABLE IF NOT EXISTS public.faculties
-(
-    id uuid,
-    title text NOT NULL,
-    created_at timestamp with time zone NOT NULL DEFAULT now(),
-    updated_at timestamp with time zone NOT NULL DEFAULT now(),
-    deleted_at timestamp with time zone,
-    PRIMARY KEY (id)
-);
+COMMENT ON TABLE exam_pm02.categories
+    IS 'Таблица категорий товаров интернет-магазина';
 
-CREATE TABLE IF NOT EXISTS public.student_grades
-(
-    students_id uuid,
-    subjects_id uuid,
-    grade integer NOT NULL,
-    PRIMARY KEY (students_id, subjects_id)
-);
-
-ALTER TABLE IF EXISTS public.students
-    ADD CONSTRAINT groups_id FOREIGN KEY (groups_id)
-    REFERENCES public.groups (id) MATCH SIMPLE
+ALTER TABLE IF EXISTS exam_pm02.orders
+    ADD CONSTRAINT customer FOREIGN KEY (customers_id)
+    REFERENCES exam_pm02.customers (id) MATCH SIMPLE
     ON UPDATE NO ACTION
     ON DELETE NO ACTION
     NOT VALID;
 
 
-ALTER TABLE IF EXISTS public.subjects
-    ADD CONSTRAINT teachers_id FOREIGN KEY (teachers_id)
-    REFERENCES public.teachers (id) MATCH SIMPLE
+ALTER TABLE IF EXISTS exam_pm02.orders
+    ADD CONSTRAINT manager FOREIGN KEY (managers_id)
+    REFERENCES exam_pm02.managers (id) MATCH SIMPLE
     ON UPDATE NO ACTION
     ON DELETE NO ACTION
     NOT VALID;
 
 
-ALTER TABLE IF EXISTS public.groups
-    ADD CONSTRAINT faculties_id FOREIGN KEY (faculties_id)
-    REFERENCES public.faculties (id) MATCH SIMPLE
+ALTER TABLE IF EXISTS exam_pm02.products
+    ADD CONSTRAINT category FOREIGN KEY (category_id)
+    REFERENCES exam_pm02.categories (id) MATCH SIMPLE
     ON UPDATE NO ACTION
     ON DELETE NO ACTION
     NOT VALID;
 
 
-ALTER TABLE IF EXISTS public.student_grades
-    ADD CONSTRAINT students_id FOREIGN KEY (students_id)
-    REFERENCES public.students (id) MATCH SIMPLE
+ALTER TABLE IF EXISTS exam_pm02.order_products
+    ADD CONSTRAINT "order" FOREIGN KEY (orders_id)
+    REFERENCES exam_pm02.orders (id) MATCH SIMPLE
     ON UPDATE NO ACTION
     ON DELETE NO ACTION
     NOT VALID;
 
 
-ALTER TABLE IF EXISTS public.student_grades
-    ADD CONSTRAINT subjects_id FOREIGN KEY (subjects_id)
-    REFERENCES public.subjects (id) MATCH SIMPLE
+ALTER TABLE IF EXISTS exam_pm02.order_products
+    ADD CONSTRAINT product FOREIGN KEY (products_id)
+    REFERENCES exam_pm02.products (id) MATCH SIMPLE
     ON UPDATE NO ACTION
     ON DELETE NO ACTION
     NOT VALID;
